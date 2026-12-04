@@ -379,19 +379,11 @@ class ChatTemplateStrategy(PromptTokenizingStrategy):
         Public method that can handle either a single prompt or a batch of prompts.
         """
 
+        from axolotl.utils_none_cleanup import remove_none_values
+
         def _remove_none_values(obj):
-            """
-            Remove null from a dictionary-like obj or list.
-            These can appear due to Dataset loading causing schema merge.
-            See https://github.com/axolotl-ai-cloud/axolotl/pull/2909
-            """
-            if hasattr(obj, "items"):
-                return {
-                    k: _remove_none_values(v) for k, v in obj.items() if v is not None
-                }
-            if isinstance(obj, list):
-                return [_remove_none_values(elem) for elem in obj]
-            return obj
+            # Backwards-compatible local alias; actual implementation is shared.
+            return remove_none_values(obj)
 
         prompt = _remove_none_values(prompt)
 
