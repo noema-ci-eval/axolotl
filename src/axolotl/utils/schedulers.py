@@ -295,6 +295,20 @@ def get_cosine_schedule_with_warmup_decay_constant(
     return LambdaLR(optimizer, lr_lambda, last_epoch)
 
 
+def _scale_lrs(original: Sequence[float], scale: float):
+    """Scale one LR sequence by a factor.
+
+    Kept in this module to avoid pylint R0801 duplicate-code between scheduler
+    wrappers.
+    """
+
+    return [lr * scale for lr in original]
+
+
+def _scale_lr_value(original: float, scale: float):
+    return original * scale
+
+
 class JaggedLRRestartScheduler(LRScheduler):
     """Wraps another scheduler to apply per-lora-restart learning rate warmups."""
 
@@ -337,6 +351,6 @@ class JaggedLRRestartScheduler(LRScheduler):
             scale = cycle_t * (1 - self.min_lr_scale) + self.min_lr_scale
 
         if isinstance(original, Sequence):
-            return [lr * scale for lr in original]
+            return _scale_lrs(original, scale)
 
-        return original * scale
+        return _scale_lr_value(original, scale)
