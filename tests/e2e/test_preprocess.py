@@ -7,6 +7,8 @@ from accelerate.test_utils import execute_subprocess_async
 
 from axolotl.utils.dict import DictDefault
 
+from .preprocess_dataset import DATASETS_ALPACA_TRAIN_10PERCENT
+
 AXOLOTL_ROOT = Path(__file__).parent.parent.parent
 
 
@@ -20,13 +22,7 @@ class TestPreprocess:
                 "base_model": "Qwen/Qwen2.5-0.5B",
                 "sequence_len": 2048,
                 "val_set_size": 0.01,
-                "datasets": [
-                    {
-                        "path": "tatsu-lab/alpaca",
-                        "type": "alpaca",
-                        "split": "train[:10%]",
-                    },
-                ],
+                "datasets": DATASETS_ALPACA_TRAIN_10PERCENT,
                 "num_epochs": 1,
                 "micro_batch_size": 2,
                 "gradient_accumulation_steps": 1,
