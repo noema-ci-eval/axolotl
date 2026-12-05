@@ -13,6 +13,15 @@ AXOLOTL_ROOT = Path(__file__).parent.parent.parent
 class TestPreprocess:
     """test cases for preprocess"""
 
+    def _alpaca_dataset_split_train_10pct(self):
+        return [
+            {
+                "path": "tatsu-lab/alpaca",
+                "type": "alpaca",
+                "split": "train[:10%]",
+            }
+        ]
+
     def test_w_deepspeed(self, temp_dir):
         """make sure preproces doesn't choke when using deepspeed in the config"""
         cfg = DictDefault(
@@ -20,13 +29,7 @@ class TestPreprocess:
                 "base_model": "Qwen/Qwen2.5-0.5B",
                 "sequence_len": 2048,
                 "val_set_size": 0.01,
-                "datasets": [
-                    {
-                        "path": "tatsu-lab/alpaca",
-                        "type": "alpaca",
-                        "split": "train[:10%]",
-                    },
-                ],
+                "datasets": [self._alpaca_dataset_split_train_10pct()],
                 "num_epochs": 1,
                 "micro_batch_size": 2,
                 "gradient_accumulation_steps": 1,
