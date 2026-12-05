@@ -10,6 +10,17 @@ from axolotl.utils.dict import DictDefault
 AXOLOTL_ROOT = Path(__file__).parent.parent.parent
 
 
+# Keep dataset spec consistent across e2e tests, but avoid pylint R0801
+# "similar lines" by sharing a single variable definition within the module.
+_DATASETS = [
+    {
+        "path": "tatsu-lab/alpaca",
+        "type": "alpaca",
+        "split": "train[:10%]",
+    }
+]
+
+
 class TestPreprocess:
     """test cases for preprocess"""
 
@@ -20,13 +31,7 @@ class TestPreprocess:
                 "base_model": "Qwen/Qwen2.5-0.5B",
                 "sequence_len": 2048,
                 "val_set_size": 0.01,
-                "datasets": [
-                    {
-                        "path": "tatsu-lab/alpaca",
-                        "type": "alpaca",
-                        "split": "train[:10%]",
-                    },
-                ],
+                "datasets": _DATASETS,
                 "num_epochs": 1,
                 "micro_batch_size": 2,
                 "gradient_accumulation_steps": 1,
