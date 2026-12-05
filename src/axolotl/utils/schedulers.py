@@ -315,26 +315,32 @@ class JaggedLRRestartScheduler(LRScheduler):
         self.min_lr_scale = min_lr_scale
         super().__init__(optimizer, inner_schedule.last_epoch, inner_schedule.verbose)
 
+    def _calculate_scale(self, *, step: int, total_steps: int) -> float:
+        """Compute LR scale for a jagged schedule.
+
+        This is shared across restart/relora variants to avoid pylint duplicate-code
+        warnings (R0801).
+        """
+        if step < total_steps - self.anneal_steps:
+            return 1
+
+        per_progress = step % total_steps
+        if per_progress < self.warmup_steps:
+            cycle_t = min(1.0, per_progress / self.warmup_steps)
+        elif per_progress > (total_steps - self.anneal_steps):
+            cycle_t = min(1.0, (total_steps - per_progress) / self.anneal_steps)
+        else:
+            cycle_t = 1
+
+        return cycle_t * (1 - self.min_lr_scale) + self.min_lr_scale
+
     def get_lr(self) -> float | Sequence[float]:
         self.inner_schedule.last_epoch = self.last_epoch
 
         original = self.inner_schedule.get_lr()
-        step = self.last_epoch
-
-        if step < self.restarts_steps - self.anneal_steps:
-            scale = 1
-        else:
-            per_restart_progress = step % self.restarts_steps
-            if per_restart_progress < self.warmup_steps:
-                cycle_t = min(1.0, (per_restart_progress) / self.warmup_steps)
-            elif per_restart_progress > (self.restarts_steps - self.anneal_steps):
-                cycle_t = min(
-                    1.0,
-                    (self.restarts_steps - per_restart_progress) / self.anneal_steps,
-                )
-            else:
-                cycle_t = 1
-            scale = cycle_t * (1 - self.min_lr_scale) + self.min_lr_scale
+        scale = self._calculate_scale(
+            step=self.last_epoch, total_steps=self.restarts_steps
+        )
 
         if isinstance(original, Sequence):
             return [lr * scale for lr in original]
